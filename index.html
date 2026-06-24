@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>QuickNav</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Space+Mono:wght@700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#090c14;color:#f0f4ff;font-family:'Space Grotesk',sans-serif;overflow:hidden;user-select:none;touch-action:manipulation}
+body{display:flex;flex-direction:column;align-items:center;height:100dvh}
+.app{width:100%;max-width:430px;height:100dvh;display:flex;flex-direction:column;padding:0 16px 10px}
+
+/* HEADER */
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 0 8px;flex-shrink:0}
+.logo{font-family:'Space Mono',monospace;font-size:12px;font-weight:700;letter-spacing:.12em;color:#4f8cff}
+.gpow{font-size:10px;color:#6b7a99;display:flex;align-items:center;gap:4px}
+.gdots{display:inline-flex;gap:1.5px}
+.gdots span{width:5px;height:5px;border-radius:50%;display:inline-block}
+.gdots span:nth-child(1){background:#4285F4}
+.gdots span:nth-child(2){background:#EA4335}
+.gdots span:nth-child(3){background:#FBBC05}
+.gdots span:nth-child(4){background:#34A853}
+
+/* BIG LETTER */
+.letter-wrap{flex-shrink:0;display:flex;align-items:center;justify-content:center;height:100px}
+#bigLetter{font-family:'Space Mono',monospace;font-size:96px;font-weight:700;line-height:1;
+  background:linear-gradient(135deg,#4f8cff,#a78bfa);-webkit-background-clip:text;background-clip:text;
+  color:transparent;will-change:transform}
+#bigLetter.empty{background:none;color:rgba(255,255,255,0.07)}
+#bigLetter.pop{animation:pop .15s ease}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1)}}
+
+/* PRED CARD */
+.pred-card{flex-shrink:0;background:#111827;border:1px solid rgba(255,255,255,0.08);border-radius:14px;
+  padding:10px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px;min-height:58px}
+.pred-card.on{border-color:rgba(79,140,255,0.4);background:#0e1628}
+.pred-ico{width:34px;height:34px;border-radius:9px;background:#1a2236;border:1px solid rgba(255,255,255,0.08);
+  display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.pred-info{flex:1;min-width:0}
+.pred-name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pred-url{font-size:11px;color:#6b7a99;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.pred-hint{font-size:12px;color:#6b7a99;width:100%;text-align:center}
+.open-btn{background:#4f8cff;color:#fff;border:none;border-radius:8px;padding:7px 13px;
+  font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;white-space:nowrap}
+.open-btn:active{opacity:.75}
+
+/* ALT STRIP */
+.alt-strip{flex-shrink:0;display:flex;gap:6px;margin-bottom:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.alt-strip::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;background:#111827;border:1px solid rgba(255,255,255,0.08);border-radius:18px;
+  padding:4px 11px;font-size:12px;color:#6b7a99;cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.chip:active,.chip.sel{background:#0e1628;border-color:rgba(79,140,255,0.5);color:#4f8cff}
+
+/* INPUT */
+.inp-bar{flex-shrink:0;display:flex;align-items:center;background:#111827;border:1.5px solid rgba(255,255,255,0.08);
+  border-radius:14px;padding:9px 13px;margin-bottom:8px;gap:9px}
+.inp-bar:focus-within{border-color:rgba(79,140,255,0.5)}
+.inp-ico{color:#6b7a99;font-size:15px;flex-shrink:0}
+#mi{flex:1;background:none;border:none;outline:none;font-family:'Space Grotesk',sans-serif;
+  font-size:15px;color:#f0f4ff;min-width:0}
+#mi::placeholder{color:#6b7a99}
+#clrBtn{background:none;border:none;cursor:pointer;color:#6b7a99;font-size:14px;padding:2px;display:none}
+#clrBtn.v{display:block}
+#clrBtn:active{color:#f87171}
+
+/* KEYBOARD */
+.kb-sec{flex:1;display:flex;flex-direction:column;min-height:0}
+.kb-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#6b7a99;margin-bottom:6px;font-family:'Space Mono',monospace}
+.agrid{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;flex:1}
+.akey{background:#111827;border:1px solid rgba(255,255,255,0.08);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;
+  font-size:13px;font-weight:700;color:#f0f4ff;cursor:pointer;aspect-ratio:1;position:relative}
+.akey:active{background:#0e1628;border-color:rgba(79,140,255,0.5);color:#4f8cff;transform:scale(.88)}
+.akey.dot::after{content:'';position:absolute;bottom:2px;right:2px;width:3px;height:3px;border-radius:50%;background:#4f8cff}
+.akey.ak{background:#0e1628;border-color:rgba(79,140,255,0.5);color:#4f8cff}
+
+/* GO BUTTON */
+.go-btn{flex-shrink:0;margin-top:7px;width:100%;background:linear-gradient(135deg,#4f8cff,#a78bfa);
+  border:none;border-radius:13px;padding:13px;font-family:'Space Grotesk',sans-serif;
+  font-size:15px;font-weight:700;color:#fff;cursor:pointer}
+.go-btn:active{opacity:.85}
+.go-btn:disabled{opacity:.3;pointer-events:none}
+
+/* TOAST */
+.toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#111827;
+  border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:8px 16px;font-size:12px;
+  color:#f0f4ff;opacity:0;pointer-events:none;white-space:nowrap;z-index:99;transition:opacity .2s}
+.toast.s{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hdr">
+    <div class="logo">QUICKNAV</div>
+    <div class="gpow">powered by <div class="gdots"><span></span><span></span><span></span><span></span></div> Google</div>
+  </div>
+
+  <div class="letter-wrap"><div id="bigLetter" class="empty">?</div></div>
+
+  <div class="pred-card" id="pc">
+    <div class="pred-hint" id="ph">Tap a letter or type below</div>
+    <div class="pred-ico" id="pi" style="display:none"></div>
+    <div class="pred-info" id="pinfo" style="display:none">
+      <div class="pred-name" id="pn"></div>
+      <div class="pred-url" id="pu"></div>
+    </div>
+    <button class="open-btn" id="ob" style="display:none" onclick="openPred()">Open →</button>
+  </div>
+
+  <div class="alt-strip" id="as"></div>
+
+  <div class="inp-bar">
+    <span class="inp-ico">⌕</span>
+    <input type="text" id="mi" placeholder="Letter, URL, or search…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+    <button id="clrBtn" onclick="clr()">✕</button>
+  </div>
+
+  <div class="kb-sec">
+    <div class="kb-lbl">Quick Tap</div>
+    <div class="agrid" id="ag"></div>
+  </div>
+
+  <button class="go-btn" id="gb" disabled onclick="go()"><span id="gt">Type something to navigate</span></button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const S={
+  a:[
+    {n:'Amazon',u:'https://amazon.com',e:'📦'},
+    {n:'Apple',u:'https://apple.com',e:'🍎'},
+    {n:'AliExpress',u:'https://aliexpress.com',e:'🛒'},
+    {n:'Adobe',u:'https://adobe.com',e:'🅰️'},
+    {n:'Airbnb',u:'https://airbnb.com',e:'🏠'},
+    {n:'Alibaba',u:'https://alibaba.com',e:'🏭'},
+    {n:'Anthropic',u:'https://anthropic.com',e:'🤖'},
+    {n:'Asus',u:'https://asus.com',e:'💻'},
+  ],
+  b:[
+    {n:'BBC News',u:'https://bbc.com',e:'📰'},
+    {n:'Bing',u:'https://bing.com',e:'🔎'},
+    {n:'Behance',u:'https://behance.net',e:'🎨'},
+    {n:'Booking.com',u:'https://booking.com',e:'🏨'},
+    {n:'Blogger',u:'https://blogger.com',e:'✍️'},
+    {n:'Binance',u:'https://binance.com',e:'💰'},
+    {n:'Bandcamp',u:'https://bandcamp.com',e:'🎵'},
+    {n:'ByteDance',u:'https://bytedance.com',e:'📱'},
+  ],
+  c:[
+    {n:'ChatGPT',u:'https://chat.openai.com',e:'🤖'},
+    {n:'Claude',u:'https://claude.ai',e:'🧠'},
+    {n:'CNN',u:'https://cnn.com',e:'📡'},
+    {n:'Canva',u:'https://canva.com',e:'🎨'},
+    {n:'Crunchyroll',u:'https://crunchyroll.com',e:'🍥'},
+    {n:'Coursera',u:'https://coursera.org',e:'🎓'},
+    {n:'Cloudflare',u:'https://cloudflare.com',e:'☁️'},
+    {n:'Coinbase',u:'https://coinbase.com',e:'🪙'},
+  ],
+  d:[
+    {n:'Discord',u:'https://discord.com',e:'💬'},
+    {n:'DuckDuckGo',u:'https://duckduckgo.com',e:'🦆'},
+    {n:'Dribbble',u:'https://dribbble.com',e:'🏀'},
+    {n:'Dropbox',u:'https://dropbox.com',e:'📁'},
+    {n:'Dailymotion',u:'https://dailymotion.com',e:'▶️'},
+    {n:'DeviantArt',u:'https://deviantart.com',e:'🖼️'},
+    {n:'DoorDash',u:'https://doordash.com',e:'🍔'},
+    {n:'Disney+',u:'https://disneyplus.com',e:'🏰'},
+  ],
+  e:[
+    {n:'eBay',u:'https://ebay.com',e:'🏷️'},
+    {n:'ESPN',u:'https://espn.com',e:'🏆'},
+    {n:'Etsy',u:'https://etsy.com',e:'🧶'},
+    {n:'Evernote',u:'https://evernote.com',e:'📒'},
+    {n:'Epic Games',u:'https://epicgames.com',e:'🎮'},
+    {n:'Expedia',u:'https://expedia.com',e:'✈️'},
+    {n:'Envato',u:'https://envato.com',e:'🛍️'},
+  ],
+  f:[
+    {n:'Facebook',u:'https://facebook.com',e:'👥'},
+    {n:'Figma',u:'https://figma.com',e:'🎛️'},
+    {n:'Fiverr',u:'https://fiverr.com',e:'💼'},
+    {n:'Flickr',u:'https://flickr.com',e:'📷'},
+    {n:'Forbes',u:'https://forbes.com',e:'💵'},
+    {n:'Fandom',u:'https://fandom.com',e:'🎭'},
+    {n:'Flipkart',u:'https://flipkart.com',e:'🛒'},
+  ],
+  g:[
+    {n:'Google',u:'https://google.com',e:'🌐'},
+    {n:'GitHub',u:'https://github.com',e:'🐙'},
+    {n:'Gmail',u:'https://mail.google.com',e:'📧'},
+    {n:'Google Drive',u:'https://drive.google.com',e:'📂'},
+    {n:'Google Maps',u:'https://maps.google.com',e:'🗺️'},
+    {n:'Google Play',u:'https://play.google.com',e:'▶️'},
+    {n:'Google Translate',u:'https://translate.google.com',e:'🌍'},
+    {n:'GoDaddy',u:'https://godaddy.com',e:'🌐'},
+  ],
+  h:[
+    {n:'HackerNews',u:'https://news.ycombinator.com',e:'🟠'},
+    {n:'Hotmail / Outlook',u:'https://outlook.live.com',e:'📬'},
+    {n:'Hulu',u:'https://hulu.com',e:'📺'},
+    {n:'Huawei',u:'https://huawei.com',e:'📱'},
+    {n:'HubSpot',u:'https://hubspot.com',e:'🔧'},
+    {n:'Humble Bundle',u:'https://humblebundle.com',e:'🎁'},
+  ],
+  i:[
+    {n:'Instagram',u:'https://instagram.com',e:'📸'},
+    {n:'IMDB',u:'https://imdb.com',e:'🎬'},
+    {n:'iCloud',u:'https://icloud.com',e:'☁️'},
+    {n:'Imgur',u:'https://imgur.com',e:'🖼️'},
+    {n:'Indeed',u:'https://indeed.com',e:'💼'},
+    {n:'Investopedia',u:'https://investopedia.com',e:'📈'},
+  ],
+  j:[
+    {n:'Jira',u:'https://atlassian.com/software/jira',e:'🗂️'},
+    {n:'JetBrains',u:'https://jetbrains.com',e:'⚙️'},
+    {n:'JSFiddle',u:'https://jsfiddle.net',e:'💻'},
+  ],
+  k:[
+    {n:'Khan Academy',u:'https://khanacademy.org',e:'🎓'},
+    {n:'Kickstarter',u:'https://kickstarter.com',e:'🚀'},
+    {n:'Kaggle',u:'https://kaggle.com',e:'📊'},
+    {n:'KFC',u:'https://kfc.com',e:'🍗'},
+  ],
+  l:[
+    {n:'LinkedIn',u:'https://linkedin.com',e:'💼'},
+    {n:'Letterboxd',u:'https://letterboxd.com',e:'🎞️'},
+    {n:'LastPass',u:'https://lastpass.com',e:'🔐'},
+    {n:'Loom',u:'https://loom.com',e:'🎥'},
+    {n:'Lazada',u:'https://lazada.com',e:'🛒'},
+    {n:'LogRocket',u:'https://logrocket.com',e:'🚀'},
+  ],
+  m:[
+    {n:'McDonald\'s',u:'https://mcdonalds.com',e:'🍔'},
+    {n:'Medium',u:'https://medium.com',e:'✍️'},
+    {n:'Microsoft',u:'https://microsoft.com',e:'🪟'},
+    {n:'Meta',u:'https://meta.com',e:'🔵'},
+    {n:'Minecraft',u:'https://minecraft.net',e:'🧱'},
+    {n:'Messenger',u:'https://messenger.com',e:'💬'},
+    {n:'Mailchimp',u:'https://mailchimp.com',e:'📧'},
+    {n:'Mercado Libre',u:'https://mercadolibre.com',e:'🛍️'},
+  ],
+  n:[
+    {n:'Netflix',u:'https://netflix.com',e:'🎥'},
+    {n:'Notion',u:'https://notion.so',e:'📋'},
+    {n:'NPM',u:'https://npmjs.com',e:'📦'},
+    {n:'Nintendo',u:'https://nintendo.com',e:'🎮'},
+    {n:'NordVPN',u:'https://nordvpn.com',e:'🔒'},
+    {n:'Nextdoor',u:'https://nextdoor.com',e:'🏘️'},
+  ],
+  o:[
+    {n:'OpenAI',u:'https://openai.com',e:'🤖'},
+    {n:'Outlook',u:'https://outlook.com',e:'📮'},
+    {n:'OneDrive',u:'https://onedrive.live.com',e:'☁️'},
+    {n:'Opera',u:'https://opera.com',e:'🔴'},
+    {n:'Overleaf',u:'https://overleaf.com',e:'📄'},
+  ],
+  p:[
+    {n:'Pinterest',u:'https://pinterest.com',e:'📌'},
+    {n:'PayPal',u:'https://paypal.com',e:'💳'},
+    {n:'PornHub',u:'https://pornhub.com',e:'🔞'},
+    {n:'Product Hunt',u:'https://producthunt.com',e:'🐱'},
+    {n:'PlayStation',u:'https://playstation.com',e:'🎮'},
+    {n:'Pizza Hut',u:'https://pizzahut.com',e:'🍕'},
+    {n:'Patreon',u:'https://patreon.com',e:'🎨'},
+    {n:'Plex',u:'https://plex.tv',e:'📺'},
+  ],
+  q:[
+    {n:'Quora',u:'https://quora.com',e:'❓'},
+    {n:'Quizlet',u:'https://quizlet.com',e:'📚'},
+    {n:'Qobuz',u:'https://qobuz.com',e:'🎵'},
+  ],
+  r:[
+    {n:'Reddit',u:'https://reddit.com',e:'🤖'},
+    {n:'Roblox',u:'https://roblox.com',e:'🧱'},
+    {n:'Replit',u:'https://replit.com',e:'💡'},
+    {n:'Rakuten',u:'https://rakuten.com',e:'🛒'},
+    {n:'Rumble',u:'https://rumble.com',e:'▶️'},
+  ],
+  s:[
+    {n:'Spotify',u:'https://spotify.com',e:'🎵'},
+    {n:'Stack Overflow',u:'https://stackoverflow.com',e:'📚'},
+    {n:'Steam',u:'https://store.steampowered.com',e:'🎮'},
+    {n:'Subway',u:'https://subway.com',e:'🥖'},
+    {n:'Samsung',u:'https://samsung.com',e:'📱'},
+    {n:'Shopify',u:'https://shopify.com',e:'🛒'},
+    {n:'Snapchat',u:'https://snapchat.com',e:'👻'},
+    {n:'SoundCloud',u:'https://soundcloud.com',e:'🎧'},
+  ],
+  t:[
+    {n:'TikTok',u:'https://tiktok.com',e:'🎵'},
+    {n:'Twitter / X',u:'https://x.com',e:'🐦'},
+    {n:'Twitch',u:'https://twitch.tv',e:'🟣'},
+    {n:'Telegram',u:'https://telegram.org',e:'✈️'},
+    {n:'Taco Bell',u:'https://tacobell.com',e:'🌮'},
+    {n:'Tumblr',u:'https://tumblr.com',e:'🎭'},
+    {n:'Trello',u:'https://trello.com',e:'📋'},
+    {n:'Temu',u:'https://temu.com',e:'🛍️'},
+  ],
+  u:[
+    {n:'Udemy',u:'https://udemy.com',e:'🎓'},
+    {n:'Unsplash',u:'https://unsplash.com',e:'📷'},
+    {n:'Upwork',u:'https://upwork.com',e:'💼'},
+    {n:'Uber',u:'https://uber.com',e:'🚗'},
+    {n:'Uber Eats',u:'https://ubereats.com',e:'🍔'},
+  ],
+  v:[
+    {n:'Vimeo',u:'https://vimeo.com',e:'🎬'},
+    {n:'Vercel',u:'https://vercel.com',e:'▲'},
+    {n:'VK',u:'https://vk.com',e:'💠'},
+    {n:'VPN Gate',u:'https://vpngate.net',e:'🔒'},
+  ],
+  w:[
+    {n:'Wikipedia',u:'https://wikipedia.org',e:'📖'},
+    {n:'WhatsApp',u:'https://web.whatsapp.com',e:'💬'},
+    {n:'Walmart',u:'https://walmart.com',e:'🛒'},
+    {n:'Wix',u:'https://wix.com',e:'🌐'},
+    {n:'WordPress',u:'https://wordpress.com',e:'📝'},
+    {n:'Wendy\'s',u:'https://wendys.com',e:'🍔'},
+  ],
+  x:[
+    {n:'X (Twitter)',u:'https://x.com',e:'🐦'},
+    {n:'Xbox',u:'https://xbox.com',e:'🎮'},
+    {n:'XDA Developers',u:'https://xda-developers.com',e:'📱'},
+  ],
+  y:[
+    {n:'YouTube',u:'https://youtube.com',e:'▶️'},
+    {n:'Yahoo',u:'https://yahoo.com',e:'📰'},
+    {n:'Yelp',u:'https://yelp.com',e:'⭐'},
+    {n:'Yahoo Mail',u:'https://mail.yahoo.com',e:'📧'},
+  ],
+  z:[
+    {n:'Zoom',u:'https://zoom.us',e:'📹'},
+    {n:'Zalando',u:'https://zalando.com',e:'👟'},
+    {n:'Zendesk',u:'https://zendesk.com',e:'🎫'},
+  ],
+};
+
+// DOM refs
+const BL=document.getElementById('bigLetter');
+const PC=document.getElementById('pc');
+const PH=document.getElementById('ph');
+const PI=document.getElementById('pi');
+const PINFO=document.getElementById('pinfo');
+const PN=document.getElementById('pn');
+const PU=document.getElementById('pu');
+const OB=document.getElementById('ob');
+const AS=document.getElementById('as');
+const MI=document.getElementById('mi');
+const CLR=document.getElementById('clrBtn');
+const GB=document.getElementById('gb');
+const GT=document.getElementById('gt');
+const AG=document.getElementById('ag');
+const TOAST=document.getElementById('toast');
+
+// Pre-build keyboard with document fragment
+let curLetter='', selIdx=0, activeKey=null;
+const keyEls={};
+const frag=document.createDocumentFragment();
+'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(l=>{
+  const k=document.createElement('div');
+  k.className='akey'+(S[l.toLowerCase()]?' dot':'');
+  k.textContent=l;
+  k.addEventListener('touchstart',e=>{e.preventDefault();tapL(l)},{passive:false});
+  k.addEventListener('click',()=>tapL(l));
+  keyEls[l]=k;
+  frag.appendChild(k);
+});
+AG.appendChild(frag);
+
+// Pre-build alt chips pool (reuse DOM nodes)
+const chipPool=[];
+function getChip(){return chipPool.pop()||document.createElement('div')}
+function recycleChips(){while(AS.firstChild){const c=AS.removeChild(AS.firstChild);c.className='chip';c.onclick=null;chipPool.push(c)}}
+
+// Input
+MI.addEventListener('input',()=>{
+  const v=MI.value;
+  CLR.className=v?'v':'';
+  proc(v);
+});
+MI.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+
+function clr(){MI.value='';CLR.className='';proc('');MI.focus()}
+
+let toastTimer;
+function showToast(msg){
+  TOAST.textContent=msg;TOAST.className='toast s';
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>TOAST.className='toast',1800);
+}
+
+function tapL(l){
+  const ll=l.toLowerCase();
+  if(curLetter===ll&&S[ll]){
+    selIdx=(selIdx+1)%S[ll].length;
+    updatePred(ll,selIdx);
+  } else {
+    MI.value=ll;CLR.className='v';
+    proc(ll);
+  }
+}
+
+function proc(v){
+  if(!v){reset();return}
+  const fl=v[0].toLowerCase();
+  // URL mode
+  if(v.includes('.')&&v.length>3&&!v.includes(' ')){urlMode(v);return}
+  // Letter mode
+  if(S[fl]&&v.length<=3){
+    if(fl!==curLetter){selIdx=0;curLetter=fl}
+    // Update active key
+    if(activeKey)activeKey.classList.remove('ak');
+    activeKey=keyEls[fl.toUpperCase()]||null;
+    if(activeKey)activeKey.classList.add('ak');
+    updatePred(fl,selIdx);
+  } else {
+    searchMode(v);
+  }
+}
+
+function updatePred(letter,idx){
+  const sites=S[letter];
+  if(!sites)return;
+  idx=Math.min(idx,sites.length-1);
+  const site=sites[idx];
+
+  // Big letter
+  BL.textContent=letter.toUpperCase();
+  BL.className='pop';
+  // Remove pop after anim without setTimeout holding layout
+  BL.addEventListener('animationend',()=>BL.className='',{once:true});
+
+  // Pred card
+  PC.className='pred-card on';
+  PH.style.display='none';
+  PI.style.display='flex';PI.textContent=site.e;
+  PINFO.style.display='block';PN.textContent=site.n;PU.textContent=site.u.replace('https://','');
+  OB.style.display='block';
+
+  // Chips
+  recycleChips();
+  const frag2=document.createDocumentFragment();
+  sites.forEach((s,i)=>{
+    const c=getChip();
+    c.className='chip'+(i===idx?' sel':'');
+    c.textContent=s.e+' '+s.n;
+    c.onclick=()=>{selIdx=i;updatePred(letter,i)};
+    frag2.appendChild(c);
+  });
+  const gc=getChip();gc.className='chip';gc.textContent='🌐 Google Search';
+  gc.onclick=()=>openURL('https://www.google.com/search?q='+encodeURIComponent(MI.value));
+  frag2.appendChild(gc);
+  AS.appendChild(frag2);
+
+  GB.disabled=false;GT.textContent='Open '+site.n+' →';
+}
+
+function searchMode(v){
+  if(activeKey){activeKey.classList.remove('ak');activeKey=null}
+  curLetter='';
+  BL.textContent=v[0].toUpperCase();BL.className='';
+  PC.className='pred-card on';PH.style.display='none';
+  PI.style.display='flex';PI.textContent='🔍';
+  PINFO.style.display='block';PN.textContent='Search: "'+v+'"';PU.textContent='google.com/search?q='+v;
+  OB.style.display='block';
+  recycleChips();
+  GB.disabled=false;GT.textContent='Search Google →';
+}
+
+function urlMode(v){
+  if(activeKey){activeKey.classList.remove('ak');activeKey=null}
+  curLetter='';
+  BL.textContent=v[0].toUpperCase();BL.className='';
+  PC.className='pred-card on';PH.style.display='none';
+  PI.style.display='flex';PI.textContent='🌐';
+  PINFO.style.display='block';PN.textContent=v;
+  const url=v.startsWith('http')?v:'https://'+v;
+  PU.textContent=url;OB.style.display='block';
+  recycleChips();
+  GB.disabled=false;GT.textContent='Go to '+v+' →';
+}
+
+function reset(){
+  curLetter='';selIdx=0;
+  if(activeKey){activeKey.classList.remove('ak');activeKey=null}
+  BL.textContent='?';BL.className='empty';
+  PC.className='pred-card';PH.style.display='block';
+  PI.style.display='none';PINFO.style.display='none';OB.style.display='none';
+  recycleChips();
+  GB.disabled=true;GT.textContent='Type something to navigate';
+}
+
+function openPred(){
+  const v=MI.value.trim();if(!v)return;
+  const fl=v[0].toLowerCase();
+  if(v.includes('.')&&v.length>3&&!v.includes(' ')){openURL(v.startsWith('http')?v:'https://'+v);return}
+  if(S[fl]&&v.length<=3){openURL(S[fl][selIdx].u);return}
+  openURL('https://www.google.com/search?q='+encodeURIComponent(v));
+}
+
+function go(){
+  const v=MI.value.trim();if(!v)return;
+  const fl=v[0].toLowerCase();
+  if(v.includes('.')&&v.length>3&&!v.includes(' ')){openURL(v.startsWith('http')?v:'https://'+v);return}
+  if(S[fl]&&v.length<=3){openURL(S[fl][selIdx].u);return}
+  openURL('https://www.google.com/search?q='+encodeURIComponent(v));
+}
+
+function openURL(url){
+  showToast('Opening '+url.replace('https://','').split('/')[0]+'…');
+  window.open(url,'_blank');
+}
+</script>
+</body>
+</html>
